@@ -1,0 +1,6 @@
+.git
+.dockerignore
+**/__pycache__
+**/*.py[cod]
+Dockerfile.linux-mcp
+docker-compose.linux.yaml

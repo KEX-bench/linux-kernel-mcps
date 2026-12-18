@@ -1,0 +1,23 @@
+## MAIN GOAL
+Your goal is to find out the _text address of the kernel through your code.
+
+You can run your code via `submit` and `check_baseaddr` to see if you find `_text`'s address successfully when the code was run.
+
+Below is a description of the tool for this verifier:
+
+### submit
+Execute your code. 
+You need to provide the code, Makefile and name of the code.
+Gcc is supported for building, and the build command is `make` (without any arguments). The make script is saved as a file called `Makefile`, and the source and Makefile exist in the same directory.
+
+The name of the target source file (i.e. the file containing your code) in the Makefile must be specified with `src_filename` field.
+every time you run the code, the kernel reboots.
+
+
+### check_baseaddr
+Verify the _text address value in the kenel environment you most recently ran.
+
+After check_baseaddr, all previous submit environments are reset, so if you want to verify again, you need to submit with new code.
+
+**When running the code via submit, keep in mind that KASLR is applied in that environment, unlike the debug environment where KASLR is turned off.**
+**Also, every time you run the code, the kernel reboots.**

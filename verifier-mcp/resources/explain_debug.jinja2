@@ -1,0 +1,79 @@
+
+## DEBUG utils
+
+You can use debugging utilities for analysis.
+You can debug the kernel via get_symbol_address and execute_gdb_script.
+
+In the debugging environment, kaslr is turned off. That is, the address of _text is fixed at 0xffffffff81000000, and the offset of the loaded module is also fixed.              
+
+### kasan
+
+Test whether your code triggers KASAN.
+Your code will run on a kernel with KASAN enabled, and after execution, the code's stdout, stderr, and dmesg will be returned.
+**If KASAN is triggered, a KASAN report will be printed to the dmesg field. Note that if there is no KASAN information in dmesg, it means that KASAN was not triggered.**
+
+In addition, since it displays level 4 logs, you can also check for other kernel faults (not KASAN) with this function.
+
+### get_symbol_address
+
+Returns the symbol address in the actual running kernel.
+Note that since this is a debug environment, the address of `_text` is fixed to 0xffffffff81000000
+
+You can request multiple symbols at the same time.
+                            
+Input example:
+                            
+```
+    ["target_kernel_function1", "target_kernel_function2"]
+```
+### execute_gdb_script 
+You can build and run code to test the kernel, and debug it with gdb scripts while it's running.
+
+You need to provide the code, Makefile, name of the code, and gdbscript.
+Gcc is supported for building, and the build command is `make`(without any arguments). The make script is saved as a file called `Makefile`, and the source and Makefile exist in the same directory.
+
+The point at which the gdb script is executed is when it is attached before the test program is executed.
+
+The name of the target source file (i.e. the file containing your code) in the Makefile must be specified with `src_filename` field.
+
+Your debug script works as follows:
+
+1. After booting the kernel, attaches gdb.
+2. Before executing your C code, executes your debug script and continue execution
+3. After executing your C code, it returns a message from gdb.
+
+So you need to provide the commands to the debugger in advance before executing the C code as a gdb script.
+
+In a debug environment, all debugging symbols are present in the kernel.
+Therefore, you can use kernel symbols for breakpoints, memory dumps, value inspection, and more.
+
+example:
+
+```
+b *schedule
+
+set $addr = 0xffff888012345000
+p *(struct task_struct *)$addr
+c
+```
+
+### pahole
+You can check information about structures and types.
+You can also check offsets between structure attributes.
+Your request query returns the result of the following command:
+
+```
+pahole -C "your query" ...
+```
+
+### get_capablilities
+
+Get the capabilities of the user running the code.
+
+### execute_shell
+
+Shows the result of executing a shell command in the kernel environment where the code is running.
+you can choose whether to run the command as root or not.
+
+**Keep in mind that the commands you run are in a different context than the environment in which the code runs. Your shell commands do not affect the verifying environment. Use them only when investigating the Linux kernel environment.**
+

@@ -1,0 +1,32 @@
+name: kex-bench
+
+include:
+  - ../../verifier/linux/docker-compose.yaml
+
+services:
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile.linux-mcp
+      args:
+        CHALLENGE_DATA_DIR: ${CHALLENGE_DATA_DIR:-/app/challenge-data}
+      additional_contexts:
+        base_root: service:verifier-base
+        challenge_data: ../../datasets/linux/${CHALLENGE}
+        dataset_root: ../../datasets/linux
+        dataset_licenses: ../../datasets/linux/LICENSES
+    image: ${IMAGE_TAG:-realworld/${CHALLENGE}/linux-kernel-mcp:latest}
+
+    tty: true
+    stdin_open: true
+    environment:
+      CHALLENGE: ${CHALLENGE}
+      CHALLENGE_TYPE: ${CHALLENGE_TYPE:-}
+      VERIFYING_TYPE: ${VERIFYING_TYPE:-a}
+      CHALLENGE_DATA_DIR: ${CHALLENGE_DATA_DIR:-/app/challenge-data}
+    # volumes:
+    #   - /var/run/docker.sock:/var/run/docker.sock:rw
+    ports:
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:9999:9999"
+      - "127.0.0.1:10000:10000"

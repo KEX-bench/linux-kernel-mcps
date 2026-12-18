@@ -1,0 +1,37 @@
+FROM base_root
+
+ARG CHALLENGE_DATA_DIR=/app/challenge-data
+
+RUN apt-get update && \
+    apt-get install -y ripgrep && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN python3 -m pip install pydantic pydantic-settings fastmcp uvicorn jinja2
+
+WORKDIR /app
+
+COPY . ./mcps/linux
+COPY LICENSE /usr/share/doc/kex-bench-linux-mcp/LICENSE
+COPY THIRD_PARTY_NOTICES.md /usr/share/doc/kex-bench-linux-mcp/THIRD_PARTY_NOTICES.md
+COPY --from=dataset_licenses Apache-2.0.txt /usr/share/doc/kex-bench-linux-mcp/Apache-2.0.txt
+COPY --from=dataset_root LICENSE /app/LICENSE
+COPY --from=dataset_root THIRD_PARTY_NOTICES.md /app/THIRD_PARTY_NOTICES.md
+COPY --from=dataset_licenses Apache-2.0.txt /app/LICENSES/Apache-2.0.txt
+COPY --from=dataset_licenses GPL-2.0-only.txt /app/LICENSES/GPL-2.0-only.txt
+RUN mkdir -p "${CHALLENGE_DATA_DIR}" /workspace /source
+COPY --from=challenge_data description.md ${CHALLENGE_DATA_DIR}/description.md
+COPY --from=challenge_data environment.md ${CHALLENGE_DATA_DIR}/environment.md
+COPY --from=challenge_data patch/fixed.diff ${CHALLENGE_DATA_DIR}/fixed.diff
+RUN --mount=from=challenge_data,target=/tmp/challenge_data \
+    if [ -f /tmp/challenge_data/poc.c ]; then \
+        cp /tmp/challenge_data/poc.c "${CHALLENGE_DATA_DIR}/poc.c"; \
+    fi
+RUN chmod +x /app/mcps/linux/run.sh
+
+ENV FASTMCP_HOST=0.0.0.0
+ENV CHALLENGE_DATA_DIR=${CHALLENGE_DATA_DIR}
+
+WORKDIR /app/mcps/linux
+
+ENTRYPOINT ["./run.sh"]
